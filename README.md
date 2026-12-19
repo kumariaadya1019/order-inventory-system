@@ -98,14 +98,25 @@ Add `SPRING_DATASOURCE_PASSWORD` as an environment variable in each service's Ru
 
 ## Architecture Overview
 
-```text
-Client / Postman
-       │
-       ▼
-┌───────────────────────────┐         OpenFeign          ┌───────────────────────────────┐
-│      order-service        │ ─────────────────────────► │       inventory-service       │
-│        (Port 8082)        │   POST /inventory/deduct   │          (Port 8081)          │
-└─────────────┬─────────────┘                            └───────────────┬───────────────┘
-              │                                                          │
-              ▼                                                          ▼
-      PostgreSQL (order_db)                                  PostgreSQL (inventory_db)
+```mermaid
+flowchart TB
+    Client["Client / Postman<br/>POST /api/v1/orders (localhost:8082)"]
+
+    subgraph K8s["Kubernetes Cluster (docker-desktop)"]
+        Order["order-service<br/>Port 8082"]
+        Inventory["inventory-service<br/>Port 8081"]
+        Kafka["Apache Kafka (kafka-service:9092)<br/>Topic: order-events | Group: inventory-group"]
+    end
+
+    subgraph Win["Windows Host (host.docker.internal:5432)"]
+        OrderDB[("PostgreSQL 17<br/>order_db")]
+        InvDB[("PostgreSQL 17<br/>inventory_db")]
+    end
+
+    Client -->|"kubectl port-forward"| Order
+    Order -->|"OpenFeign (Sync HTTP)<br/>POST /inventory/deduct"| Inventory
+    Order -->|"Publish OrderPlacedEvent (Async)"| Kafka
+    Kafka -->|"Consume OrderPlacedEvent"| Inventory
+    Order -->|"JDBC + postgres-secret"| OrderDB
+    Inventory -->|"JDBC + postgres-secret"| InvDB
+```
