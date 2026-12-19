@@ -1,7 +1,5 @@
 # Order & Inventory Microservices System
 
-# Order & Inventory Microservices System
-
 A Spring Boot microservices project demonstrating synchronous REST communication (**OpenFeign**), asynchronous event-driven messaging (**Apache Kafka**), **PostgreSQL** persistence with optimistic locking, **Docker**, and **Kubernetes**.
 
 ## Architecture & Request Flow
