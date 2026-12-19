@@ -2,10 +2,12 @@ package com.portfolio.orderservice.service;
 
 import com.portfolio.orderservice.client.InventoryClient;
 import com.portfolio.orderservice.dto.InventoryRequest;
+import com.portfolio.orderservice.dto.OrderPlacedEvent;
 import com.portfolio.orderservice.dto.OrderRequest;
 import com.portfolio.orderservice.dto.OrderResponse;
 import com.portfolio.orderservice.entity.OrderEntity;
 import com.portfolio.orderservice.exception.OrderNotFoundException;
+import com.portfolio.orderservice.kafka.OrderEventProducer;
 import com.portfolio.orderservice.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final InventoryClient inventoryClient;
+    private final OrderEventProducer orderEventProducer;
 
     @Transactional
     public OrderResponse placeOrder(OrderRequest request) {
@@ -38,6 +41,13 @@ public class OrderService {
                 .build();
 
         OrderEntity savedOrder = orderRepository.save(order);
+        OrderPlacedEvent event = new OrderPlacedEvent(
+                savedOrder.getId(),
+                savedOrder.getSkuCode(),
+                savedOrder.getQuantity(),
+                "PLACED"
+        );
+        orderEventProducer.sendOrderPlacedEvent(event);
         return mapToResponse(savedOrder);
     }
 

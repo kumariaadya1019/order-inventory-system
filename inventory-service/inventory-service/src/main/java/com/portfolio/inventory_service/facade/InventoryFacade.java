@@ -2,7 +2,7 @@ package com.portfolio.inventory_service.facade;
 
 import com.portfolio.inventory_service.dto.InventoryRequest;
 import com.portfolio.inventory_service.dto.InventoryResponse;
-import com.portfolio.inventory_service.service.InventoryService;
+import com.portfolio.inventory_service.service.Inventoryservice;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class InventoryFacade {
 
-    private final InventoryService inventoryService;
+    private final Inventoryservice inventoryService;
 
     public InventoryResponse addStock(InventoryRequest request) {
         return inventoryService.addStock(request);

@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class InventoryService {
+public class Inventoryservice {
 
     private final InventoryRepository inventoryRepository;
 
